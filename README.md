@@ -2,6 +2,10 @@
 
 Projeto de **Tetris no ESP32S** utilizando uma **matriz de LED 32x8 (4 módulos MAX7219 FC16)** na orientação vertical (8x32) e um **joystick analógico com botão**.
 
+### Imagens do Game
+
+![imagem do projeto](/imagens/image.png)
+
 ## Estrutura dos Arquivos
 
 - [matrix_led/matrix_led.ino](matrix_led/matrix_led.ino) — Teste isolado da matriz de LED 32x8 (`MD_Parola` / `MD_MAX72xx`).
