@@ -1,0 +1,62 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <stdint.h>
+
+// =============================================================================
+// Configuracao da Matriz de LED 32x8 (MAX7219 / FC16)
+// Hardware SPI do ESP32: DIN = GPIO 23, CLK = GPIO 18
+// =============================================================================
+#define DISPLAY_HARDWARE_TYPE MD_MAX72XX::FC16_HW
+#define DISPLAY_MAX_DEVICES   4
+#define DISPLAY_CS_PIN        5
+#define DISPLAY_INTENSITY     4   // Brilho de 0 a 15
+
+// Dimensoes logicas do campo de Tetris (orientacao vertical 8x32)
+constexpr uint8_t BOARD_WIDTH  = 8;
+constexpr uint8_t BOARD_HEIGHT = 32;
+
+// Ajuste de orientacao fisica da matriz (mude true/false se estiver invertida)
+constexpr bool DISPLAY_TOP_AT_MODULE_0 = false; // false = modulo 3 no topo, modulo 0 na base
+constexpr bool DISPLAY_FLIP_X          = false; // inverte esquerda/direita no eixo de 8 LEDs
+
+// =============================================================================
+// Configuracao do Joystick (ADC 12 bits no ESP32)
+// =============================================================================
+constexpr uint8_t JOY_PIN_X  = 34;
+constexpr uint8_t JOY_PIN_Y  = 35;
+constexpr uint8_t JOY_PIN_SW = 25;
+
+constexpr int JOY_CENTER    = 2048;
+constexpr int JOY_DEADZONE  = 500;
+
+// Ajuste de orientacao fisica do joystick
+constexpr bool JOY_SWAP_XY  = false;
+constexpr bool JOY_INVERT_X = false;
+constexpr bool JOY_INVERT_Y = false;
+
+// =============================================================================
+// Temporizacao dos Controles (ms)
+// =============================================================================
+constexpr uint32_t INPUT_DAS_MS          = 220; // atraso antes de repetir lateralmente
+constexpr uint32_t INPUT_ARR_MS          = 85;  // intervalo de repeticao lateral
+constexpr uint32_t INPUT_DEBOUNCE_MS     = 30;  // debounce do botao SW
+constexpr uint32_t INPUT_LONG_PRESS_MS   = 700; // segurar SW pausa/retoma o jogo
+constexpr uint32_t GAMEOVER_RESTART_WAIT = 600; // trava rapida antes de permitir reinicio
+
+// =============================================================================
+// Regras e Velocidade do Tetris (ms)
+// =============================================================================
+constexpr uint32_t GRAVITY_START_MS      = 580; // queda inicial (nivel 1)
+constexpr uint32_t GRAVITY_STEP_MS       = 45;  // reducao por nivel
+constexpr uint32_t GRAVITY_MIN_MS        = 90;  // velocidade maxima
+constexpr uint32_t SOFT_DROP_MS          = 55;  // queda acelerada segurando para baixo
+constexpr uint32_t LINE_CLEAR_FLASH_MS   = 280; // duracao do piscar ao completar linha
+constexpr uint8_t  LINES_PER_LEVEL       = 10;
+
+// =============================================================================
+// Serial
+// =============================================================================
+constexpr uint32_t SERIAL_BAUD           = 115200;
+
+#endif // CONFIG_H
