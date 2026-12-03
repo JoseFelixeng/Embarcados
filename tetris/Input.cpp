@@ -28,12 +28,18 @@ void Input::readAxes(int8_t& dirX, int8_t& dirY) const {
 
   dirY = 0;
   if (rawY > JOY_CENTER + JOY_DEADZONE) {
-    dirY = 1; // cima
+    dirY = 1;
   } else if (rawY < JOY_CENTER - JOY_DEADZONE) {
-    dirY = -1; // baixo
+    dirY = -1;
   }
   if (JOY_INVERT_Y) {
-    dirY = -dirY;
+    dirY = -dirY; // apos isso: +1 = cima, -1 = baixo
+  }
+
+  // Diagonais sao ignoradas: so vale um eixo por vez
+  if (dirX != 0 && dirY != 0) {
+    dirX = 0;
+    dirY = 0;
   }
 }
 

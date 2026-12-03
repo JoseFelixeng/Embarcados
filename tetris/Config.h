@@ -33,7 +33,7 @@ constexpr int JOY_DEADZONE  = 500;
 // Ajuste de orientacao fisica do joystick
 constexpr bool JOY_SWAP_XY  = false;
 constexpr bool JOY_INVERT_X = false;
-constexpr bool JOY_INVERT_Y = false;
+constexpr bool JOY_INVERT_Y = true;   // true = cima/baixo trocados em relacao ao padrao
 
 // =============================================================================
 // Temporizacao dos Controles (ms)
@@ -53,6 +53,15 @@ constexpr uint32_t GRAVITY_MIN_MS        = 90;  // velocidade maxima
 constexpr uint32_t SOFT_DROP_MS          = 55;  // queda acelerada segurando para baixo
 constexpr uint32_t LINE_CLEAR_FLASH_MS   = 280; // duracao do piscar ao completar linha
 constexpr uint8_t  LINES_PER_LEVEL       = 10;
+
+// =============================================================================
+// Buzzer
+// =============================================================================
+constexpr uint8_t  BUZZER_PIN         = 27;    // GPIO do buzzer (+ no pino, - no GND)
+constexpr bool     BUZZER_PASSIVE     = true;  // true = buzzer PASSIVO (notas reais), false = ATIVO (so ritmo)
+constexpr bool     BUZZER_ACTIVE_LOW  = false; // true se o modulo ativo liga com nivel LOW
+constexpr uint16_t MUSIC_TEMPO_BPM    = 144;   // andamento base da musica
+constexpr uint8_t  MUSIC_ARTICULATION = 88;    // % da nota que soa (o resto e pausa entre notas)
 
 // =============================================================================
 // Serial

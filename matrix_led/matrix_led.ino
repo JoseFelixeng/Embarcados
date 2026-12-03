@@ -21,7 +21,7 @@ void setup() {
   delay(1500);
   display.getGraphicObject()->control(MD_MAX72XX::TEST, MD_MAX72XX::OFF);
 
-  display.displayText("TESTE 32x8 OK!", PA_CENTER, 60, 1000, PA_SCROLL_LEFT, PA_SCROLL_LEFT);
+  display.displayText("DIP INFRAESTRUTURA!", PA_CENTER, 60, 1000, PA_SCROLL_LEFT, PA_SCROLL_LEFT);
 }
 
 void loop() {
