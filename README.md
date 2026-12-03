@@ -45,3 +45,11 @@ Projeto de **Tetris no ESP32S** utilizando uma **matriz de LED 32x8 (4 módulos 
    - `DISPLAY_FLIP_X` (`true` / `false`)
 4. Se os eixos do joystick estiverem trocados ou invertidos na sua caixa/protoboard, ajuste em [tetris/Config.h](tetris/Config.h):
    - `JOY_SWAP_XY`, `JOY_INVERT_X`, `JOY_INVERT_Y`
+
+
+## Som no Game
+Utilizando um buzzer para gerar os efeitos sonoros e os arquivos `Audio.h` e `Audio.cpp` foi adicionado ao jogo a dinâmica de som. 
+1. Instalar a Biblioteca `Audio`.
+2. Gerar os prefixos para a pinagem do buzzer. 
+3. Adicionar um vetor com as notas do tema tetris.
+4. Criar as funções para o loop de audio e eventos.
