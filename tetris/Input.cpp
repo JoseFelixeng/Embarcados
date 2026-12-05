@@ -124,3 +124,45 @@ GameInput Input::poll(uint32_t nowMs, GameState state) {
   lastDirY_ = dirY;
   return out;
 }
+
+NameEntryInput Input::pollNameEntry(uint32_t nowMs) {
+  NameEntryInput out = { 0, 0, false };
+
+  int8_t dirX = 0;
+  int8_t dirY = 0;
+  readAxes(dirX, dirY);
+
+  const bool prevSw = swStableState_;
+  const bool currSw = readButtonDebounced(nowMs);
+  const bool swPressedEdge = (!prevSw && currSw);
+
+  if (swPressedEdge) {
+    swPressedAtMs_ = nowMs;
+    swLongFired_   = true;
+    out.confirm    = true;
+  }
+
+  // Esquerda / Direita muda entre as 3 posicoes (por borda)
+  if (dirX != lastDirX_ && dirX != 0) {
+    out.moveCursor = dirX;
+  }
+
+  // Cima / Baixo muda a letra (A..Z..0..9) com repeticao suave ao segurar
+  if (dirY != lastDirY_) {
+    if (dirY != 0) {
+      out.changeChar   = dirY;
+      entryDasStartMs_ = nowMs;
+      entryRepeatMs_   = nowMs;
+    }
+  } else if (dirY != 0) {
+    if ((nowMs - entryDasStartMs_) >= INPUT_DAS_MS &&
+        (nowMs - entryRepeatMs_) >= NAME_ENTRY_REPEAT_MS) {
+      out.changeChar = dirY;
+      entryRepeatMs_ = nowMs;
+    }
+  }
+
+  lastDirX_ = dirX;
+  lastDirY_ = dirY;
+  return out;
+}

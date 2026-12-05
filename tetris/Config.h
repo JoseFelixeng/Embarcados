@@ -64,6 +64,22 @@ constexpr uint16_t MUSIC_TEMPO_BPM    = 144;   // andamento base da musica
 constexpr uint8_t  MUSIC_ARTICULATION = 88;    // % da nota que soa (o resto e pausa entre notas)
 
 // =============================================================================
+// Ranking Top 4 (Preferences / NVS) e Selecao de Iniciais no Joystick
+// =============================================================================
+constexpr uint8_t  RANKING_SIZE          = 4;
+constexpr uint8_t  RANKING_NAME_LEN      = 3;
+constexpr uint32_t NAME_ENTRY_REPEAT_MS  = 180; // repeticao ao segurar cima/baixo nas letras
+
+// =============================================================================
+// Wi-Fi Access Point & Painel Web
+// =============================================================================
+constexpr char     WIFI_AP_SSID[]        = "TETRIS-ESP32";
+constexpr char     WIFI_AP_PASS[]        = "12345678";
+constexpr uint8_t  WIFI_AP_CHANNEL       = 1;
+constexpr uint8_t  WIFI_AP_MAX_CONN      = 4;
+constexpr uint16_t WEB_SERVER_PORT       = 80;
+
+// =============================================================================
 // Serial
 // =============================================================================
 constexpr uint32_t SERIAL_BAUD           = 115200;
