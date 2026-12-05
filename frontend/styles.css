@@ -1,0 +1,437 @@
+/* ==========================================================================
+   Tetris ESP32 — Estilo Pixel Retrô (somente leitura, sem neon, sem scroll)
+   ========================================================================== */
+
+:root {
+  --bg: #12141b;
+  --cabinet: #1a1e29;
+  --panel: #202533;
+  --well: #10131a;
+  --border: #3d465e;
+  --border-light: #596584;
+  --shadow: #07080c;
+
+  --text: #eef1f7;
+  --muted: #8f99b0;
+
+  --red: #d93b3e;
+  --red-hi: #f06568;
+  --red-lo: #962225;
+  --cell-off: #1e222e;
+
+  --gold: #dfa832;
+  --green: #4ba86f;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--text);
+  font-family: "Courier New", "Consolas", "Lucida Console", ui-monospace, monospace;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+.viewport {
+  height: 100dvh;
+  width: 100%;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.cabinet {
+  width: 100%;
+  max-width: 700px;
+  background: var(--cabinet);
+  border: 3px solid var(--border);
+  box-shadow: 6px 6px 0 var(--shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------------- Topo ---------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  display: grid;
+  grid-template-columns: repeat(2, 9px);
+  grid-template-rows: repeat(2, 9px);
+  gap: 2px;
+}
+
+.brand-icon i {
+  display: block;
+  background: var(--red);
+  border-top: 2px solid var(--red-hi);
+  border-left: 2px solid var(--red-hi);
+  border-right: 2px solid var(--red-lo);
+  border-bottom: 2px solid var(--red-lo);
+}
+
+.brand-icon i:nth-child(2) {
+  background: transparent;
+  border: none;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.status-tag {
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  border: 2px solid var(--green);
+  color: var(--green);
+  background: var(--well);
+}
+
+.status-tag[data-state="PAUSED"],
+.status-tag[data-state="NAME_ENTRY"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.status-tag[data-state="GAME_OVER"] {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.status-tag[data-state="OFFLINE"] {
+  border-color: var(--border-light);
+  color: var(--muted);
+}
+
+/* ---------------- Grid ---------------- */
+.board-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ---------------- Painéis ---------------- */
+.panel {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  box-shadow: 4px 4px 0 var(--shadow);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ---------------- Pontuação (Dígitos Pixel Art 5x7) ---------------- */
+.panel-score {
+  gap: 10px;
+}
+
+.pixel-score {
+  background: var(--well);
+  border: 2px solid var(--border);
+  padding: 14px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.px-digit {
+  display: grid;
+  grid-template-columns: repeat(5, 6px);
+  grid-template-rows: repeat(7, 6px);
+  gap: 2px;
+}
+
+.px-dot {
+  width: 6px;
+  height: 6px;
+  background: #1a1f2b;
+}
+
+.px-dot.on {
+  background: var(--text);
+}
+
+/* ---------------- Próxima Peça (sem título) ---------------- */
+.panel-next {
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.pixel-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  grid-template-rows: repeat(4, 22px);
+  gap: 4px;
+  padding: 8px;
+  background: var(--well);
+  border: 2px solid var(--border);
+}
+
+.px-cell {
+  width: 22px;
+  height: 22px;
+  background: var(--cell-off);
+}
+
+.px-cell.on {
+  background: var(--red);
+  border-top: 3px solid var(--red-hi);
+  border-left: 3px solid var(--red-hi);
+  border-right: 3px solid var(--red-lo);
+  border-bottom: 3px solid var(--red-lo);
+}
+
+/* ---------------- Nível Compacto ---------------- */
+.panel-level {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.level-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.level-num {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+}
+
+.speed-blocks {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  padding: 5px;
+  background: var(--well);
+  border: 2px solid var(--border);
+}
+
+.spd-blk {
+  height: 12px;
+  background: var(--cell-off);
+}
+
+.spd-blk.lvl-low { background: var(--green); }
+.spd-blk.lvl-mid { background: var(--gold); }
+.spd-blk.lvl-high { background: var(--red); }
+
+.speed-ms {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: right;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------- Ranking Top 4 Simplificado ---------------- */
+.panel-ranking {
+  gap: 10px;
+}
+
+.ranking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--well);
+  border: 2px solid var(--border);
+  font-size: 0.86rem;
+}
+
+.rank-row.rank-1 {
+  border-color: var(--gold);
+}
+
+.rank-pos {
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.rank-row.rank-1 .rank-pos,
+.rank-row.rank-1 .rank-score {
+  color: var(--gold);
+}
+
+.rank-name {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.rank-score {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-row.empty .rank-name,
+.rank-row.empty .rank-score {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ---------------- Modal Somente Leitura (3 Caracteres via Joystick) ---------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.84);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 10;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 340px;
+  background: var(--cabinet);
+  border: 3px solid var(--gold);
+  box-shadow: 6px 6px 0 var(--shadow);
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.modal-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.modal-score {
+  margin: 8px 0 14px;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+}
+
+.entry-chars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.entry-slot {
+  width: 66px;
+  padding: 8px 0;
+  background: var(--well);
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.entry-slot.active {
+  border-color: var(--gold);
+  background: #171b24;
+}
+
+.entry-arrow {
+  font-size: 0.65rem;
+  line-height: 1;
+  color: transparent;
+}
+
+.entry-slot.active .entry-arrow {
+  color: var(--gold);
+}
+
+.entry-letter {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+}
+
+.entry-slot.active .entry-letter {
+  color: var(--gold);
+}
+
+.modal-hint {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* ---------------- Telas menores (celular) ---------------- */
+@media (max-width: 640px) {
+  .viewport { padding: 10px; }
+  .cabinet { padding: 12px; gap: 10px; }
+  .board-grid { grid-template-columns: 1fr; gap: 10px; }
+  .px-digit { grid-template-columns: repeat(5, 5px); grid-template-rows: repeat(7, 5px); gap: 1px; }
+  .px-dot { width: 5px; height: 5px; }
+  .pixel-matrix { grid-template-columns: repeat(4, 18px); grid-template-rows: repeat(4, 18px); gap: 3px; }
+  .px-cell { width: 18px; height: 18px; }
+  .rank-row { padding: 6px 8px; font-size: 0.8rem; }
+}

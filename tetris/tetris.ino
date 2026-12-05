@@ -3,12 +3,16 @@
 #include "Audio.h"
 #include "Display.h"
 #include "Input.h"
+#include "Ranking.h"
 #include "TetrisGame.h"
+#include "WebDashboard.h"
 
-Audio      audio;
-Display    display;
-Input      input;
-TetrisGame game;
+Audio        audio;
+Display      display;
+Input        input;
+TetrisGame   game;
+Ranking      ranking;
+WebDashboard web;
 
 GameState lastLoggedState = STATE_PLAYING;
 
@@ -28,6 +32,8 @@ void setup() {
   display.begin();
   display.runStartupTest();
   input.begin();
+  ranking.begin();
+  ranking.logToSerial();
 
   const uint32_t seed = esp_random() ^
                         static_cast<uint32_t>(analogRead(JOY_PIN_X)) ^
@@ -35,9 +41,10 @@ void setup() {
                         micros();
 
   audio.begin();
-
   game.begin(millis(), seed);
   lastLoggedState = game.getState();
+
+  web.begin(&game, &ranking);
   audio.startMusic(millis());
 
   Serial.println("Controles: Esq/Dir = mover | Baixo = acelerar | Cima ou SW = girar");
@@ -47,12 +54,25 @@ void setup() {
 void loop() {
   const uint32_t now = millis();
 
+  web.update();
   audio.update(now);
   audio.setLevel(game.getLevel());
 
-  const GameInput cmd = input.poll(now, game.getState());
-  game.update(now, cmd);
-  display.render(game, now);
+  if (ranking.isEnteringName()) {
+    const NameEntryInput entryIn = input.pollNameEntry(now);
+    if (ranking.updateNameEntry(now, entryIn)) {
+      game.deferRestart(now);
+      audio.playEffect(EFFECT_LINE_CLEAR, now);
+      display.render(game, now);
+      Serial.println("Recorde salvo! Pressione o botao SW para reiniciar.");
+    } else {
+      display.renderNameEntry(ranking.getEntryChars(), ranking.getCursor(), now);
+    }
+  } else {
+    const GameInput cmd = input.poll(now, game.getState());
+    game.update(now, cmd);
+    display.render(game, now);
+  }
 
   const GameState currState = game.getState();
   if (currState != lastLoggedState) {
@@ -65,9 +85,14 @@ void loop() {
     } else if (currState == STATE_GAME_OVER) {
       Serial.println("--- GAME OVER ---");
       logGameStats();
-      Serial.println("Pressione o botao SW para reiniciar.");
       audio.stopMusic();
       audio.playEffect(EFFECT_GAME_OVER, now);
+
+      if (ranking.startNameEntry(game.getScore(), now)) {
+        Serial.println("NOVO RECORDE! Cima/Baixo = letra (A-Z, 0-9) | Esq/Dir = posicao | SW = salvar");
+      } else {
+        Serial.println("Pressione o botao SW para reiniciar.");
+      }
     } else if (currState == STATE_PLAYING && lastLoggedState == STATE_GAME_OVER) {
       audio.startMusic(now);
     } else if (currState == STATE_LINE_CLEAR) {
@@ -80,5 +105,5 @@ void loop() {
     logGameStats();
   }
 
-  delay(5);
+  delay(2);
 }

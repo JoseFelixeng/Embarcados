@@ -33,8 +33,11 @@ public:
   uint32_t  getScore() const { return score_; }
   uint16_t  getLines() const { return lines_; }
   uint8_t   getLevel() const { return level_; }
+  uint8_t   getNextPiece() const;
+  uint32_t  getGravityMs() const { return currentGravityMs(); }
   uint32_t  getStateChangedMs() const { return stateChangedMs_; }
 
+  void deferRestart(uint32_t nowMs) { stateChangedMs_ = nowMs; }
   bool consumeStatsDirty();
 
 private:

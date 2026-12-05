@@ -62,7 +62,15 @@ uint8_t TetrisGame::drawNextPiece() {
   if (bagIndex_ >= PIECE_COUNT) {
     refillBag();
   }
-  return bag_[bagIndex_++];
+  const uint8_t piece = bag_[bagIndex_++];
+  if (bagIndex_ >= PIECE_COUNT) {
+    refillBag();
+  }
+  return piece;
+}
+
+uint8_t TetrisGame::getNextPiece() const {
+  return bag_[bagIndex_ % PIECE_COUNT];
 }
 
 bool TetrisGame::canPlace(uint8_t type, uint8_t rot, int8_t posX, int8_t posY) const {

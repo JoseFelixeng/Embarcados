@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tetris ESP32</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="viewport">
+    <div class="cabinet">
+      <!-- Cabeçalho simples -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <h1>TETRIS ESP32</h1>
+        </div>
+        <div id="gameStateBadge" class="status-tag" data-state="OFFLINE">
+          <span id="gameStateText">AGUARDANDO</span>
+        </div>
+      </header>
+
+      <!-- Conteúdo em 2 colunas compactas -->
+      <main class="board-grid">
+        <!-- Esquerda: Pontuação + (Próxima peça | Nível) -->
+        <section class="left-col">
+          <!-- Pontuação (apenas pontuação, em pixel) -->
+          <div class="panel panel-score">
+            <div class="panel-title">PONTUAÇÃO</div>
+            <div id="pixelScore" class="pixel-score" aria-label="Pontuação atual"></div>
+          </div>
+
+          <!-- Próxima peça (sem texto) + Nível compacto -->
+          <div class="bottom-row">
+            <div class="panel panel-next" aria-label="Próxima peça">
+              <div id="ledMatrixPreview" class="pixel-matrix"></div>
+            </div>
+
+            <div class="panel panel-level">
+              <div class="level-top">
+                <span class="panel-title">NÍVEL</span>
+                <strong id="levelValue" class="level-num">-</strong>
+              </div>
+              <div id="speedBlocks" class="speed-blocks" aria-hidden="true"></div>
+              <div id="gravityValue" class="speed-ms">-- ms</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Direita: Ranking Top 4 simplificado -->
+        <aside class="panel panel-ranking">
+          <div class="panel-title">TOP 4</div>
+          <ol id="rankingList" class="ranking-list"></ol>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal somente leitura: espelha a seleção de 3 caracteres feita no joystick -->
+  <div id="recordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-tag">NOVO RECORDE &bull; <span id="pendingPosition">#1</span></div>
+      <h2 id="modalTitle" class="modal-score"><span id="pendingScore">0</span> PTS</h2>
+
+      <div id="entryChars" class="entry-chars" aria-label="Iniciais do jogador">
+        <div class="entry-slot active">
+          <span class="entry-arrow">&#9650;</span>
+          <span class="entry-letter">A</span>
+          <span class="entry-arrow">&#9660;</span>
+        </div>
+        <div class="entry-slot">
+          <span class="entry-arrow">&#9650;</span>
+          <span class="entry-letter">A</span>
+          <span class="entry-arrow">&#9660;</span>
+        </div>
+        <div class="entry-slot">
+          <span class="entry-arrow">&#9650;</span>
+          <span class="entry-letter">A</span>
+          <span class="entry-arrow">&#9660;</span>
+        </div>
+      </div>
+
+      <p class="modal-hint">&uarr;&darr; LETRA &bull; &larr;&rarr; POSIÇÃO &bull; SW SALVAR</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

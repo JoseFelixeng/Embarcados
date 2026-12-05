@@ -12,6 +12,7 @@ public:
   void begin();
   void runStartupTest();
   void render(const TetrisGame& game, uint32_t nowMs);
+  void renderNameEntry(const char chars[RANKING_NAME_LEN + 1], uint8_t cursor, uint32_t nowMs);
 
 private:
   MD_MAX72XX mx_;
